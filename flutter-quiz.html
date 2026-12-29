@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة امتحانات Mobile Applications 2 | Flutter & AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+    }
+    .font-en {
+      font-family: 'Inter', sans-serif;
+      direction: ltr;
+      text-align: left;
+    }
+    .font-code {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Course Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">
+            امتحانات <span class="font-en text-blue-400">Mobile Applications 2</span>
+          </h1>
+          <p class="text-xs text-slate-400">إعداد د. دينا عبد الحفيظ • بنك الأسئلة الشامل (95 سؤال)</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Page 1, Page 2, Page 3) -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-start">
+        <button onclick="switchPage('exam')" id="nav-exam"
+          class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow">
+          <span>📝 صفحة الامتحان</span>
+        </button>
+
+        <button onclick="switchPage('mistakes')" id="nav-mistakes"
+          class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800 relative">
+          <span>❌ بنك الأخطاء وإعادة الحل</span>
+          <span id="mistakes-badge" class="bg-rose-600 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchPage('summary')" id="nav-summary"
+          class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+          <span>📚 ملخص المنهج</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== PAGE 1: EXAM PAGE ==================== -->
+    <section id="page-exam" class="fade-in space-y-6">
+      
+      <!-- Stats & Filter Control Bar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">إعدادات الامتحان والتدريب الذاتي</h2>
+            <p class="text-xs text-slate-400">اختر نوع الأسئلة أو الموضوع، وسيتم تصحيح إجابتك فوراً وتوضيح سبب الخطأ</p>
+          </div>
+          
+          <!-- Live Score Counters -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-center">
+              <div class="text-[11px] text-slate-400">تم حله</div>
+              <div class="text-sm font-extrabold text-blue-400" id="stat-answered">0 / 95</div>
+            </div>
+            <div class="bg-emerald-950/40 border border-emerald-800/50 px-3 py-1.5 rounded-xl text-center">
+              <div class="text-[11px] text-emerald-300">إجابات صحيحة</div>
+              <div class="text-sm font-extrabold text-emerald-400" id="stat-correct">0</div>
+            </div>
+            <div class="bg-rose-950/40 border border-rose-800/50 px-3 py-1.5 rounded-xl text-center">
+              <div class="text-[11px] text-rose-300">أخطاء مسجلة</div>
+              <div class="text-sm font-extrabold text-rose-400" id="stat-wrong">0</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-center">
+              <div class="text-[11px] text-slate-400">نسبة الدقة</div>
+              <div class="text-sm font-extrabold text-amber-400" id="stat-accuracy">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Type Filter -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">نوع الأسئلة</label>
+            <select id="filter-type" onchange="applyExamFilters()" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500">
+              <option value="ALL">الكل (MCQ + True/False)</option>
+              <option value="MCQ">اختيار من متعدد فقط (MCQ - 49)</option>
+              <option value="TF">صح وخطأ فقط (True / False - 46)</option>
+            </select>
+          </div>
+
+          <!-- Topic Filter -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">موضوع المحاضرة</label>
+            <select id="filter-topic" onchange="applyExamFilters()" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500">
+              <option value="ALL">جميع موضوعات المنهج</option>
+              <option value="State & Cubit">1. State Management, Cubit & BLoC</option>
+              <option value="APIs & HTTP">2. APIs, REST, HTTP & JSON</option>
+              <option value="Async & Dio">3. Async Dart, Future, Stream & Dio</option>
+              <option value="Flask & ML">4. Flask Backend & Machine Learning</option>
+              <option value="Maps & TFLite">5. Google Maps, GPS & TFLite</option>
+              <option value="Firebase & AI">6. Firebase, Auth, Gemini & Security</option>
+            </select>
+          </div>
+
+          <!-- Mode / Limit -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">نمط العرض والترتيب</label>
+            <select id="filter-mode" onchange="applyExamFilters()" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500">
+              <option value="ORDERED">ترتيب الشيت الأصلي (الكل)</option>
+              <option value="SHUFFLE_ALL">ترتيب عشوائي (الكل)</option>
+              <option value="MOCK_20">امتحان تجريبي سريع (20 سؤال عشوائي)</option>
+              <option value="MOCK_40">امتحان تجريبي شامل (40 سؤال عشوائي)</option>
+              <option value="UNANSWERED">الأسئلة التي لم تُحل بعد فقط</option>
+            </select>
+          </div>
+
+          <!-- View Style & Reset -->
+          <div class="flex flex-col justify-end gap-2">
+            <div class="flex gap-2">
+              <button onclick="toggleDisplayStyle()" id="btn-view-style" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold py-2.5 px-3 rounded-xl border border-slate-700 transition">
+                وضع: سؤال بسؤال
+              </button>
+              <button onclick="confirmResetExamSession()" class="bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-300 text-xs font-bold py-2.5 px-3 rounded-xl border border-slate-700 transition" title="إعادة تصفير إجابات الجلسة الحالية">
+                🔄 تصفير الجلسة
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs text-slate-400">
+            <span id="exam-progress-label">تقدم الامتحان الحالي</span>
+            <span id="exam-progress-count">0 / 0</span>
+          </div>
+          <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
+            <div id="exam-progress-bar" class="bg-gradient-to-l from-blue-500 to-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Render Area -->
+      <div id="exam-questions-container" class="space-y-5"></div>
+
+      <!-- Single Question Pagination Controls -->
+      <div id="single-question-controls" class="hidden flex items-center justify-between bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+        <button onclick="prevQuestion()" id="btn-prev-q" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm font-bold text-white transition flex items-center gap-2">
+          <span>→ السؤال السابق</span>
+        </button>
+        <span id="single-q-indicator" class="text-sm font-bold text-slate-300">سؤال 1 من 95</span>
+        <button onclick="nextQuestion()" id="btn-next-q" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-sm font-bold text-white transition flex items-center gap-2">
+          <span>السؤال التالي ←</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ==================== PAGE 2: MISTAKES REVIEW & RE-SOLVE PAGE ==================== -->
+    <section id="page-mistakes" class="hidden fade-in space-y-6">
+      
+      <!-- Mistakes Header & Controls -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/30 border border-rose-900/40 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+              <span>❌ صفحة بنك الأخطاء وإعادة الحل</span>
+              <span id="mistakes-header-count" class="text-sm bg-rose-600/20 text-rose-400 border border-rose-500/30 px-2.5 py-0.5 rounded-full">0 أخطاء</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              هنا تجد كل سؤال أخطأت فيه، مع إجابتك الخاطئة السابقة والإجابة الصحيحة وشرح سبب الخطأ. يمكنك إخفاء الإجابات لإعادة حلها بنفسك!
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Toggle Hide/Show Previous Answers for Re-solving -->
+            <button onclick="toggleMistakeSolveMode()" id="btn-mistake-mode"
+              class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/20 transition flex items-center gap-2">
+              <span>🙈 وضع إعادة الحل (إخفاء الإجابات)</span>
+            </button>
+
+            <button onclick="resetAllMistakeAttempts()"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+              🔄 تصفير محاولات الإعادة
+            </button>
+
+            <button onclick="confirmClearAllMistakes()"
+              class="px-3.5 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-800/60 transition">
+              🗑️ مسح سجل الأخطاء
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter inside Mistakes Page -->
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800/80 text-xs">
+          <span class="text-slate-400 font-semibold">تصفية الأخطاء:</span>
+          <button onclick="setMistakeFilter('ALL')" id="mfilter-ALL" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">الكل</button>
+          <button onclick="setMistakeFilter('NEEDS_PRACTICE')" id="mfilter-NEEDS_PRACTICE" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold">تحتاج تدريب (لم تُتقن بعد)</button>
+          <button onclick="setMistakeFilter('MASTERED')" id="mfilter-MASTERED" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold">تم إتقانها في الإعادة ✅</button>
+        </div>
+      </div>
+
+      <!-- Mistakes List Container -->
+      <div id="mistakes-container" class="space-y-5"></div>
+
+    </section>
+
+    <!-- ==================== PAGE 3: QUICK CONCEPT SUMMARY ==================== -->
+    <section id="page-summary" class="hidden fade-in space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <h2 class="text-xl font-extrabold text-white mb-1">📚 ملخص المفاهيم السريع (Quick Revision)</h2>
+        <p class="text-xs sm:text-sm text-slate-400">أهم القواعد والمفاهيم من محاضرات د. دينا عبد الحفيظ لمراجعتها قبل أو أثناء الحل</p>
+      </div>
+
+      <div id="summary-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Custom Confirmation Modal (No browser alert/confirm) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 id="modal-title" class="text-lg font-extrabold text-white">تأكيد الإجراء</h3>
+      <p id="modal-body" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold">إلغاء</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-bold flex items-center gap-2">
+    <span id="toast-icon">ℹ️</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE QUESTION BANK (ALL 49 MCQs + ALL 46 TRUE/FALSE FROM PDFs)
+    // =========================================================================
+    const QUESTIONS_DB = [
+      // -------------------- SECTION A: 49 MCQ QUESTIONS --------------------
+      {
+        id: "MCQ_1",
+        num: 1,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "What is state in a Flutter app?",
+        options: [
+          "a) A fixed picture",
+          "b) Data that can change while the app runs",
+          "c) The app name"
+        ],
+        correctIndex: 1,
+        explanation: "في Flutter، الـ State (الحالة) هي أي بيانات قابلة للتغيير أثناء تشغيل التطبيق مثل العداد (counter)، أو محتوى حقل نصي، أو حالة تسجيل الدخول، وعندما تتغير يعيد Flutter بناء الـ Widgets المعتمدة عليها."
+      },
+      {
+        id: "MCQ_2",
+        num: 2,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Which method is suitable for a checkbox used by one widget?",
+        options: [
+          "a) setState",
+          "b) Flask",
+          "c) jsonDecode()"
+        ],
+        correctIndex: 0,
+        explanation: "البيانات المحلية (Local / Ephemeral state) التي تخص Widget واحدة فقط مثل Checkbox أو إظهار/إخفاء كلمة المرور تُدار ببساطة باستخدام setState داخل StatefulWidget."
+      },
+      {
+        id: "MCQ_3",
+        num: 3,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Which approach is designed to manage shared state using methods that emit new states?",
+        options: [
+          "a) Google Maps",
+          "b) Cubit",
+          "c) Geolocator"
+        ],
+        correctIndex: 1,
+        explanation: "الـ Cubit (من مكتبة flutter_bloc) هو أسلوب لإدارة الحالة المشتركة (Shared State) يعتمد على استدعاء دوال (Methods) تقوم بإصدار حالات جديدة (emit new states) لتحديث الواجهة."
+      },
+      {
+        id: "MCQ_4",
+        num: 4,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "What does emit() do in a Cubit?",
+        options: [
+          "a) Deletes the app",
+          "b) Sends a new state",
+          "c) Opens a map"
+        ],
+        correctIndex: 1,
+        explanation: "دالة emit() داخل الـ Cubit وظيفتها إرسال (بث) حالة جديدة (New State) إلى جميع الـ Widgets المستمعة لهذا الـ Cubit مثل BlocBuilder لكي تقوم بتحديث نفسها."
+      },
+      {
+        id: "MCQ_5",
+        num: 5,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "What does super(...) usually set in a counter Cubit?",
+        options: [
+          "a) Initial value 0",
+          "b) Final value 0",
+          "c) Screen size 0"
+        ],
+        correctIndex: 0,
+        explanation: "في الـ Constructor الخاص بالـ Cubit، يتم تمرير القيمة الابتدائية للحالة إلى الكلاس الأب عبر super(0) لتحديد الحالة الأولية (Initial State)."
+      },
+      {
+        id: "MCQ_6",
+        num: 6,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Which widget provides a Cubit to its child widgets?",
+        options: [
+          "a) BlocBuilder",
+          "b) BlocProvider",
+          "c) BlocListener"
+        ],
+        correctIndex: 1,
+        explanation: "BlocProvider هو المسؤول عن إنشاء نسخة الـ Cubit وتوفيرها لجميع الـ Widgets الأبناء (Child Widgets) في الشجرة، كما يقوم بإغلاقه تلقائياً عند إزالة الشاشة."
+      },
+      {
+        id: "MCQ_7",
+        num: 7,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Which widget rebuilds the UI when the state changes?",
+        options: [
+          "a) BlocBuilder",
+          "b) BlocListener",
+          "c) AppBar"
+        ],
+        correctIndex: 0,
+        explanation: "BlocBuilder يستمع لتغيرات الحالة ويعيد بناء (Rebuild) الجزء المطلوب من واجهة المستخدم (UI) فقط لعرض الحالة الجديدة."
+      },
+      {
+        id: "MCQ_8",
+        num: 8,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Which widget is used for a one-time action such as showing a SnackBar?",
+        options: [
+          "a) BlocProvider",
+          "b) BlocListener",
+          "c) Text"
+        ],
+        correctIndex: 1,
+        explanation: "BlocListener يُستخدم لتنفيذ إجراءات تحدث مرة واحدة فقط عند تغير الحالة مثل إظهار SnackBar أو Dialog أو الانتقال لشاشة أخرى (Navigation) دون إعادة بناء الواجهة."
+      },
+      {
+        id: "MCQ_9",
+        num: 9,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Which widget combines building and listening?",
+        options: [
+          "a) BlocConsumer",
+          "b) Scaffold",
+          "c) StreamBuilder"
+        ],
+        correctIndex: 0,
+        explanation: "BlocConsumer يجمع بين وظيفتي BlocBuilder و BlocListener في مكان واحد عندما تحتاج الشاشة لإعادة بناء الواجهة وتنفيذ إجراء لمرة واحدة معاً."
+      },
+      {
+        id: "MCQ_10",
+        num: 10,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Where should API and database code be placed in a clean structure?",
+        options: [
+          "a) Text widget",
+          "b) Repository",
+          "c) AppBar"
+        ],
+        correctIndex: 1,
+        explanation: "طبقاً لمبدأ فصل الاهتمامات (Separation of Concerns)، تُوضع أكواد جلب البيانات من الـ API أو قاعدة البيانات في طبقة الـ Repository لفصلها عن الواجهة وعن منطق الـ Cubit."
+      },
+      {
+        id: "MCQ_11",
+        num: 11,
+        type: "MCQ",
+        topic: "APIs & HTTP",
+        question: "Which HTTP method reads data?",
+        options: [
+          "a) GET",
+          "b) DELETE",
+          "c) PATCH"
+        ],
+        correctIndex: 0,
+        explanation: "طريقة GET في HTTP تُستخدم لقراءة أو استرجاع البيانات من السيرفر (Read/Retrieve data) مثل عرض قائمة الطلاب."
+      },
+      {
+        id: "MCQ_12",
+        num: 12,
+        type: "MCQ",
+        topic: "APIs & HTTP",
+        question: "Which method updates selected fields of a record?",
+        options: [
+          "a) POST",
+          "b) PATCH",
+          "c) GET"
+        ],
+        correctIndex: 1,
+        explanation: "PATCH تُستخدم لتعديل حقول محددة فقط من السجل (مثل تغيير رقم الهاتف فقط)، بينما PUT تستبدل السجل بالكامل."
+      },
+      {
+        id: "MCQ_13",
+        num: 13,
+        type: "MCQ",
+        topic: "APIs & HTTP",
+        question: "Which function converts JSON text into Dart data?",
+        options: [
+          "a) emit()",
+          "b) jsonDecode()",
+          "c) setState()"
+        ],
+        correctIndex: 1,
+        explanation: "دالة jsonDecode() تقوم بتحويل النص القادم بصيغة JSON من السيرفر إلى بيانات Dart (مثل Map أو List) يستطيع التطبيق التعامل معها."
+      },
+      {
+        id: "MCQ_14",
+        num: 14,
+        type: "MCQ",
+        topic: "Async & Dio",
+        question: "What does a Future represent?",
+        options: [
+          "a) One result available later",
+          "b) Many screens",
+          "c) A map marker"
+        ],
+        correctIndex: 0,
+        explanation: "الـ Future في Dart يمثل نتيجة واحدة (أو خطأ) ستتوفر لاحقاً في المستقبل بعد انتهاء عملية غير متزامنة مثل طلب شبكة (API Request)."
+      },
+      {
+        id: "MCQ_15",
+        num: 15,
+        type: "MCQ",
+        topic: "Async & Dio",
+        question: "Which package includes interceptors and CancelTokens?",
+        options: [
+          "a) Dio",
+          "b) geolocator",
+          "c) Firebase Auth"
+        ],
+        correctIndex: 0,
+        explanation: "حزمة Dio هي مكتبة متقدمة للاتصال بالشبكة في Flutter وتتميز بوجود BaseOptions و Interceptors و CancelTokens ورفع الملفات عبر FormData."
+      },
+      {
+        id: "MCQ_16",
+        num: 16,
+        type: "MCQ",
+        topic: "Flask & ML",
+        question: "What is Flask used for in the Flutter AI example?",
+        options: [
+          "a) Drawing buttons",
+          "b) Connecting Flutter to Python ML models through an API",
+          "c) Showing GPS icons"
+        ],
+        correctIndex: 1,
+        explanation: "Flask هو إطار عمل خفيف بلغة Python يُستخدم لبناء خادم (Backend REST API) يربط تطبيق Flutter بنماذج التعلم الآلي (ML/DL) المكتوبة بلغة Python."
+      },
+      {
+        id: "MCQ_17",
+        num: 17,
+        type: "MCQ",
+        topic: "Flask & ML",
+        question: "What does inference mean?",
+        options: [
+          "a) Training a model from zero",
+          "b) Using a trained model to make a prediction",
+          "c) Installing Flutter"
+        ],
+        correctIndex: 1,
+        explanation: "مصطلح Inference (الاستدلال/التنبؤ) يعني استخدام نموذج ذكاء اصطناعي مُدرّب مسبقاً (Pre-trained model) لإعطاء توقع أو تصنيف لبيانات جديدة دون إعادة تدريبه."
+      },
+      {
+        id: "MCQ_18",
+        num: 18,
+        type: "MCQ",
+        topic: "Flask & ML",
+        question: "What does a tokenizer do?",
+        options: [
+          "a) Converts words into numbers",
+          "b) Finds GPS location",
+          "c) Stores images"
+        ],
+        correctIndex: 0,
+        explanation: "الـ Tokenizer يقوم بتقسيم النصوص وتحويل الكلمات إلى أرقام (Tokens) يستطيع نموذج اللغة (مثل DistilBERT) فهمها ومعالجتها."
+      },
+      {
+        id: "MCQ_19",
+        num: 19,
+        type: "MCQ",
+        topic: "Maps & TFLite",
+        question: "Which tool can run small ML models directly on a phone?",
+        options: [
+          "a) Flask only",
+          "b) TFLite",
+          "c) Cloud Storage"
+        ],
+        correctIndex: 1,
+        explanation: "TensorFlow Lite (TFLite) مصمم لتشغيل نماذج التعلم الآلي الصغيرة والسريعة مباشرة على الهاتف المحمول (On-device) ويمكنه العمل بدون إنترنت (Offline)."
+      },
+      {
+        id: "MCQ_20",
+        num: 20,
+        type: "MCQ",
+        topic: "Maps & TFLite",
+        question: "What does ETA mean?",
+        options: [
+          "a) Estimated Time of Arrival",
+          "b) Easy Traffic Application",
+          "c) Extra Time Analysis"
+        ],
+        correctIndex: 0,
+        explanation: "ETA هي اختصار لـ Estimated Time of Arrival أي الوقت المتوقع للوصول إلى الوجهة، ويتم حسابه باستخدام بيانات المرور والطقس والذكاء الاصطناعي."
+      },
+      {
+        id: "MCQ_21",
+        num: 21,
+        type: "MCQ",
+        topic: "Maps & TFLite",
+        question: "Which Flutter tool is used to get GPS location?",
+        options: [
+          "a) Dio",
+          "b) Geolocator",
+          "c) BlocProvider"
+        ],
+        correctIndex: 1,
+        explanation: "حزمة Geolocator في Flutter تُستخدم للحصول على إحداثيات الموقع الجغرافي (GPS Location) الخاص بالمستخدم."
+      },
+      {
+        id: "MCQ_22",
+        num: 22,
+        type: "MCQ",
+        topic: "Firebase & AI",
+        question: "Which Firebase service sends push notifications?",
+        options: [
+          "a) Cloud Storage",
+          "b) Firebase Cloud Messaging (FCM)",
+          "c) Analytics"
+        ],
+        correctIndex: 1,
+        explanation: "خدمة Firebase Cloud Messaging (FCM) هي المسؤولة عن إرسال الإشعارات الفورية (Push Notifications) إلى هواتف المستخدمين."
+      },
+      {
+        id: "MCQ_23",
+        num: 23,
+        type: "MCQ",
+        topic: "Firebase & AI",
+        question: "What is authentication?",
+        options: [
+          "a) Checking who the user is",
+          "b) Choosing map colors",
+          "c) Deleting user data"
+        ],
+        correctIndex: 0,
+        explanation: "Authentication (المصادقة) هي عملية التحقق من هوية المستخدم (من هو؟) عبر تسجيل الدخول وتحديد الـ UID الخاص به، بينما Authorization تحدد صلاحياته."
+      },
+      {
+        id: "MCQ_24",
+        num: 24,
+        type: "MCQ",
+        topic: "Firebase & AI",
+        question: "Which Gemini model is described as suitable for fast, low-cost chat and summaries?",
+        options: [
+          "a) Gemini 2.5 Flash",
+          "b) Gemini 2.5 Pro",
+          "c) YOLO"
+        ],
+        correctIndex: 0,
+        explanation: "نموذج Gemini 2.5 Flash مصمم للمهام السريعة ومنخفضة التكلفة مثل الدردشة (Chat) والملخصات القصيرة، بينما Gemini 2.5 Pro للمهام الأكثر تعقيداً وتحليل الكود."
+      },
+      {
+        id: "MCQ_25",
+        num: 25,
+        type: "MCQ",
+        topic: "APIs & HTTP",
+        question: "Which HTTP status code indicates a server error?",
+        options: [
+          "a) 200",
+          "b) 400",
+          "c) 500"
+        ],
+        correctIndex: 2,
+        explanation: "كود الحالة 500 يعني حدوث خطأ داخلي في السيرفر (Server Error)، بينما 200 يعني نجاح الطلب، و400 يعني طلب غير صالح من العميل (Bad Request)."
+      },
+      {
+        id: "MCQ_26",
+        num: 26,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "A password visibility icon changes only one screen. Which approach is the simplest?",
+        options: [
+          "a) Cubit",
+          "b) setState",
+          "c) Flask"
+        ],
+        correctIndex: 1,
+        explanation: "تغيير أيقونة إظهار/إخفاء كلمة المرور هو حالة محلية (Local State) تخص شاشة واحدة فقط ولا تحتاج مشاركتها مع شاشات أخرى، لذا setState هو الحل الأبسط والأمثل."
+      },
+      {
+        id: "MCQ_27",
+        num: 27,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "A shopping cart must be available on several screens. What is the main reason to use shared state management?",
+        options: [
+          "a) To share and update the cart consistently",
+          "b) To change the app icon",
+          "c) To avoid building widgets"
+        ],
+        correctIndex: 0,
+        explanation: "عربة التسوق (Shopping Cart) مثال كلاسيكي على Shared State لأنها تظهر في عدة شاشات، ونحتاج لإدارة الحالة المشتركة لمشاركتها وتحديثها بشكل متناسق في كل مكان."
+      },
+      {
+        id: "MCQ_28",
+        num: 28,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "In a Cubit-based counter, which sequence correctly describes the update?",
+        options: [
+          "a) UI -> emit -> method -> state",
+          "b) User action -> Cubit method -> emit -> UI update",
+          "c) Repository -> widget -> install"
+        ],
+        correctIndex: 1,
+        explanation: "التدفق الصحيح للبيانات في Cubit هو: تفاعل المستخدم (User action) يستدعي دالة في الـ Cubit -> الدالة تنفذ emit(new state) -> تتحدث الواجهة (UI updates)."
+      },
+      {
+        id: "MCQ_29",
+        num: 29,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Why should a Cubit state usually be immutable?",
+        options: [
+          "a) To prevent direct changes to an existing state object",
+          "b) To stop all UI rebuilds",
+          "c) To make API calls synchronous"
+        ],
+        correctIndex: 0,
+        explanation: "جعل كائن الحالة غير قابل للتعديل (Immutable باستخدام final) يمنع التعديل العشوائي المباشر على الحالة الحالية، ويجبر الكود على إصدار نسخة جديدة واضحة عبر emit()."
+      },
+      {
+        id: "MCQ_30",
+        num: 30,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "A state has name and age. Only age changes. What is copyWith() commonly used for?",
+        options: [
+          "a) Deleting the state",
+          "b) Creating a new state while keeping the old name",
+          "c) Closing the Cubit"
+        ],
+        correctIndex: 1,
+        explanation: "دالة copyWith() تُستخدم لإنشاء نسخة جديدة من كائن الحالة غير القابل للتعديل (Immutable) مع تغيير الحقل المطلوب فقط (age) والاحتفاظ بباقي القيم القديمة (name)."
+      },
+      {
+        id: "MCQ_31",
+        num: 31,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Which statement correctly compares Cubit and BLoC?",
+        options: [
+          "a) Cubit uses events only; BLoC uses methods only",
+          "b) Both require Flask",
+          "c) Cubit methods are called directly; BLoC processes events"
+        ],
+        correctIndex: 2,
+        explanation: "الفرق الجوهري بينهما: في Cubit تقوم الواجهة باستدعاء الدوال (Methods) مباشرة، أما في BLoC فترسل الواجهة أحداثاً (Events) يتم معالجتها لإنتاج الحالات."
+      },
+      {
+        id: "MCQ_32",
+        num: 32,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "A screen must update a list when new Cubit state arrives. Which widget is most suitable?",
+        options: [
+          "a) BlocBuilder",
+          "b) BlocListener",
+          "c) BlocProvider"
+        ],
+        correctIndex: 0,
+        explanation: "تحديث قائمة معروضة على الشاشة يتطلب إعادة بناء (Rebuild) للواجهة، وهذا هو الدور الأساسي لـ BlocBuilder."
+      },
+      {
+        id: "MCQ_33",
+        num: 33,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Login succeeds and the app must navigate to the home screen once. Which widget is most suitable?",
+        options: [
+          "a) BlocBuilder",
+          "b) BlocListener",
+          "c) Container"
+        ],
+        correctIndex: 1,
+        explanation: "الانتقال إلى شاشة أخرى (Navigation) عند نجاح تسجيل الدخول هو إجراء جانبي يحدث مرة واحدة (One-time action) وليس إعادة رسم، لذا نستخدم BlocListener."
+      },
+      {
+        id: "MCQ_34",
+        num: 34,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "A screen must rebuild its content and also show a message after success. Which widget can handle both?",
+        options: [
+          "a) BlocConsumer",
+          "b) BlocProvider",
+          "c) TextField"
+        ],
+        correctIndex: 0,
+        explanation: "لأن الشاشة تحتاج إلى أمرين معاً: إعادة بناء المحتوى (Builder) وإظهار رسالة نجاح لمرة واحدة (Listener)، نستخدم BlocConsumer."
+      },
+      {
+        id: "MCQ_35",
+        num: 35,
+        type: "MCQ",
+        topic: "State & Cubit",
+        question: "Why is a Repository useful in a feature-based Flutter app?",
+        options: [
+          "a) It stores screen colors only",
+          "b) It separates data access from UI and Cubit logic",
+          "c) It replaces all state objects"
+        ],
+        correctIndex: 1,
+        explanation: "طبقة الـ Repository توفر مكاناً موحداً ونظيفاً للوصول للبيانات (API / Database / Cache) وتفصلها تماماً عن كود الواجهة ومنطق الـ Cubit."
+      },
+      {
+        id: "MCQ_36",
+        num: 36,
+        type: "MCQ",
+        topic: "APIs & HTTP",
+        question: "An app needs to retrieve a user's profile from a server. Which HTTP method is normally used?",
+        options: [
+          "a) GET",
+          "b) DELETE",
+          "c) PATCH"
+        ],
+        correctIndex: 0,
+        explanation: "استرجاع بيانات ملف المستخدم (Retrieve profile) هو عملية قراءة بيانات من السيرفر، وتتم دائماً باستخدام HTTP GET."
+      },
+      {
+        id: "MCQ_37",
+        num: 37,
+        type: "MCQ",
+        topic: "APIs & HTTP",
+        question: "A server record contains name, email and phone. The app changes only the phone number. Which method best matches this operation?",
+        options: [
+          "a) PUT",
+          "b) PATCH",
+          "c) GET"
+        ],
+        correctIndex: 1,
+        explanation: "بما أن التعديل يشمل حقلاً واحداً فقط (phone number) دون استبدال باقي بيانات السجل، فإن PATCH هي الطريقة الأنسب."
+      },
+      {
+        id: "MCQ_38",
+        num: 38,
+        type: "MCQ",
+        topic: "APIs & HTTP",
+        question: "What should the app do after receiving a JSON response as text?",
+        options: [
+          "a) Use jsonDecode() to convert it to Dart data",
+          "b) Call emit() on the response",
+          "c) Convert it to a GPS coordinate"
+        ],
+        correctIndex: 0,
+        explanation: "الرد القادم من السيرفر يكون نصاً (String) بصيغة JSON، لذا يجب تمريره إلى jsonDecode() لتحويله إلى Map أو List في Dart قبل قراءة حقوله."
+      },
+      {
+        id: "MCQ_39",
+        num: 39,
+        type: "MCQ",
+        topic: "Async & Dio",
+        question: "An API request takes two seconds to finish. Which Dart feature allows the app to wait for the result without blocking normal UI work?",
+        options: [
+          "a) async/await",
+          "b) final only",
+          "c) copyWith()"
+        ],
+        correctIndex: 0,
+        explanation: "الكلمات المفتاحية async و await تسمح للتطبيق بانتظار نتيجة طلب الشبكة دون تجميد الشاشة (Non-blocking UI)."
+      },
+      {
+        id: "MCQ_40",
+        num: 40,
+        type: "MCQ",
+        topic: "Async & Dio",
+        question: "A live service sends several location updates over time. Which asynchronous type is a natural fit?",
+        options: [
+          "a) Future",
+          "b) Stream",
+          "c) int"
+        ],
+        correctIndex: 1,
+        explanation: "الـ Stream يُستخدم لاستقبال سلسلة متتابعة من الأحداث أو البيانات عبر الزمن (مثل تحديثات الموقع الحية)، بعكس Future الذي يعيد نتيجة واحدة فقط."
+      },
+      {
+        id: "MCQ_41",
+        num: 41,
+        type: "MCQ",
+        topic: "Async & Dio",
+        question: "Which Dio feature can apply common headers and timeouts to multiple requests?",
+        options: [
+          "a) BaseOptions",
+          "b) BlocBuilder",
+          "c) copyWith()"
+        ],
+        correctIndex: 0,
+        explanation: "في Dio، يُستخدم كائن BaseOptions لتعريف الإعدادات المشتركة بين جميع الطلبات مثل baseUrl و headers و connectTimeout."
+      },
+      {
+        id: "MCQ_42",
+        num: 42,
+        type: "MCQ",
+        topic: "Async & Dio",
+        question: "A user uploads an image together with a patient ID. Which request format is suitable for sending a file and additional fields?",
+        options: [
+          "a) Multipart Form Data",
+          "b) A plain integer",
+          "c) A StreamBuilder widget"
+        ],
+        correctIndex: 0,
+        explanation: "لإرسال ملفات (مثل الصور) مع حقول نصية إضافية (مثل patient ID) في نفس الطلب، نستخدم صيغة Multipart Form Data (وفي Dio نستخدم FormData)."
+      },
+      {
+        id: "MCQ_43",
+        num: 43,
+        type: "MCQ",
+        topic: "Flask & ML",
+        question: "A Flask API receives a request with missing required JSON fields. What is an appropriate response?",
+        options: [
+          "a) 200",
+          "b) 400 Bad Request",
+          "c) 500 for every validation problem"
+        ],
+        correctIndex: 1,
+        explanation: "عند وجود خطأ في البيانات المرسلة من التطبيق أو نقص في الحقول المطلوبة (Input Validation)، يجب أن يرد السيرفر بكود 400 Bad Request."
+      },
+      {
+        id: "MCQ_44",
+        num: 44,
+        type: "MCQ",
+        topic: "Flask & ML",
+        question: "Why should a Flask application load its trained model once when the server starts?",
+        options: [
+          "a) To avoid loading the model again for every prediction request",
+          "b) To retrain it for every user",
+          "c) To remove the need for input validation"
+        ],
+        correctIndex: 0,
+        explanation: "تحميل نماذج الذكاء الاصطناعي يستهلك وقتاً وذاكرة كبيرة، لذا يتم تحميله مرة واحدة عند بدء تشغيل سيرفر Flask (Load once) بدلاً من تحميله مع كل طلب."
+      },
+      {
+        id: "MCQ_45",
+        num: 45,
+        type: "MCQ",
+        topic: "Flask & ML",
+        question: "A trained image model is used to classify a new image. This process is called:",
+        options: [
+          "a) Authorization",
+          "b) Inference",
+          "c) Routing"
+        ],
+        correctIndex: 1,
+        explanation: "استخدام نموذج مُدرّب لتصنيف صورة جديدة هو عملية استدلال/تنبؤ وتُسمى Inference."
+      },
+      {
+        id: "MCQ_46",
+        num: 46,
+        type: "MCQ",
+        topic: "Flask & ML",
+        question: "What is the tokenizer's role before sending text to DistilBERT?",
+        options: [
+          "a) Convert text into tokens/numbers understood by the model",
+          "b) Draw a map",
+          "c) Encrypt the user's password"
+        ],
+        correctIndex: 0,
+        explanation: "نماذج اللغة مثل DistilBERT لا تفهم النصوص الخام مباشرة، لذا يقوم الـ Tokenizer بتحويل الكلمات إلى أرقام (Tokens)."
+      },
+      {
+        id: "MCQ_47",
+        num: 47,
+        type: "MCQ",
+        topic: "Maps & TFLite",
+        question: "A mobile app must run a small prediction model without an internet connection. Which option is most suitable?",
+        options: [
+          "a) Flask server only",
+          "b) TensorFlow Lite",
+          "c) Cloud Firestore"
+        ],
+        correctIndex: 1,
+        explanation: "TensorFlow Lite (TFLite) يعمل محلياً على جهاز الهاتف دون الحاجة لسيرفر أو اتصال بالإنترنت، مما يجعله مثالياً للنماذج الصغيرة والسريعة."
+      },
+      {
+        id: "MCQ_48",
+        num: 48,
+        type: "MCQ",
+        topic: "Maps & TFLite",
+        question: "An AI route planner estimates arrival time using traffic history, weather and time of day. What is it predicting?",
+        options: [
+          "a) ETA",
+          "b) UID",
+          "c) HTTP status"
+        ],
+        correctIndex: 0,
+        explanation: "الوقت المقدر للوصول اعتماداً على حالة المرور والطقس ووقت اليوم يُعرف باسم ETA (Estimated Time of Arrival)."
+      },
+      {
+        id: "MCQ_49",
+        num: 49,
+        type: "MCQ",
+        topic: "Firebase & AI",
+        question: "A user signs in successfully but cannot open an administrator page. Which concept controls whether the user has permission?",
+        options: [
+          "a) Authentication",
+          "b) Authorization",
+          "c) Tokenization"
+        ],
+        correctIndex: 1,
+        explanation: "المستخدم سجل دخوله بنجاح (تمت عملية Authentication)، ولكن منعه من دخول صفحة المدير يخضع للصلاحيات وهي Authorization."
+      },
+      {
+        id: "MCQ_50",
+        num: 50,
+        type: "MCQ",
+        topic: "Firebase & AI",
+        question: "Which practice best protects a Flutter app's backend communication and secret credentials?",
+        options: [
+          "a) Put secret keys in source code",
+          "b) Use HTTPS and keep secret keys out of client code",
+          "c) Disable input validation"
+        ],
+        correctIndex: 1,
+        explanation: "من أهم قواعد الأمان تشفير الاتصال عبر HTTPS وعدم وضع مفاتيح الـ API السرية داخل كود تطبيق Flutter لأن التطبيق المنشور يمكن فك تشفيره واستخراج المفاتيح منه."
+      },
+
+      // -------------------- SECTION B: 46 TRUE / FALSE QUESTIONS --------------------
+      {
+        id: "TF_1",
+        num: 1,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "A state is data that may change while an app is running.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): الـ State هي أي بيانات تتغير أثناء عمل التطبيق وتؤثر على ما يظهر للمستخدم."
+      },
+      {
+        id: "TF_2",
+        num: 2,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "setState is usually suitable for data shared by many screens.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): setState مناسبة فقط للحالة المحلية (Local State) داخل Widget واحدة، ولا تصلح للبيانات المشتركة بين شاشات متعددة لأنها تسبب Prop Drilling وتصعب الصيانة."
+      },
+      {
+        id: "TF_3",
+        num: 3,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "A Cubit contains logic and does not draw the UI.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): الـ Cubit مسؤول عن منطق العمل (Business Logic) وإصدار الحالات، ولا يحتوي على أي كود لرسم الواجهة (Widgets)."
+      },
+      {
+        id: "TF_4",
+        num: 4,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "State objects in Cubit should be immutable.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): كائنات الحالة يجب أن تكون غير قابلة للتعديل (Immutable) باستخدام final، وعند التغيير نُصدر كائناً جديداً عبر emit()."
+      },
+      {
+        id: "TF_5",
+        num: 5,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "In Cubit, the UI calls a method directly.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): في Cubit تستدعي الواجهة الدالة مباشرة (مثل context.read<CounterCubit>().increment()) على عكس BLoC الذي يستخدم Events."
+      },
+      {
+        id: "TF_6",
+        num: 6,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "In BLoC, the UI sends an event.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): في نمط BLoC، ترسل الواجهة حدثاً (Event) مثل RefreshPressed، ويقوم الـ BLoC بمعالجته لإصدار State."
+      },
+      {
+        id: "TF_7",
+        num: 7,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "BlocBuilder is mainly used to show a SnackBar once.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): إظهار SnackBar مرة واحدة هو وظيفة BlocListener، أما BlocBuilder فوظيفته إعادة بناء الواجهة (Rebuild UI)."
+      },
+      {
+        id: "TF_8",
+        num: 8,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "BlocListener can handle navigation or dialogs without rebuilding the UI.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): BlocListener ينفذ الإجراءات الجانبية لمرة واحدة مثل Navigation أو Dialogs أو SnackBars دون إعادة رسم الواجهة."
+      },
+      {
+        id: "TF_9",
+        num: 9,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "A Repository keeps API and database code outside the Cubit.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): طبقة الـ Repository تفصل التعامل مع الـ API وقاعدة البيانات عن الـ Cubit وعن الواجهة."
+      },
+      {
+        id: "TF_10",
+        num: 10,
+        type: "TF",
+        topic: "APIs & HTTP",
+        question: "GET is used to delete a record.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): GET تُستخدم لقراءة واسترجاع البيانات فقط، بينما DELETE هي التي تُستخدم لحذف سجل."
+      },
+      {
+        id: "TF_11",
+        num: 11,
+        type: "TF",
+        topic: "APIs & HTTP",
+        question: "PUT replaces a full record, while PATCH changes selected fields.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): PUT تستبدل السجل بالكامل، بينما PATCH تعدل حقولاً محددة فقط."
+      },
+      {
+        id: "TF_12",
+        num: 12,
+        type: "TF",
+        topic: "Async & Dio",
+        question: "A Stream represents one result only.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): الـ Future هو الذي يمثل نتيجة واحدة فقط، أما Stream فيمثل سلسلة متتابعة من البيانات عبر الزمن."
+      },
+      {
+        id: "TF_13",
+        num: 13,
+        type: "TF",
+        topic: "Async & Dio",
+        question: "async and await help handle tasks that finish later.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): async و await تتيح انتظار المهام غير المتزامنة (التي تنتهي لاحقاً) دون تجميد واجهة التطبيق."
+      },
+      {
+        id: "TF_14",
+        num: 14,
+        type: "TF",
+        topic: "Async & Dio",
+        question: "Dio supports features such as interceptors and file uploads.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): مكتبة Dio توفر ميزات متقدمة تشمل Interceptors و FormData لرفع الملفات و CancelTokens."
+      },
+      {
+        id: "TF_15",
+        num: 15,
+        type: "TF",
+        topic: "Flask & ML",
+        question: "A heavy Python model is usually connected to Flutter using a backend such as Flask.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): النماذج الضخمة المكتوبة بلغة Python تُشغّل على السيرفر وتُربط بتطبيق Flutter عبر REST API باستخدام Flask."
+      },
+      {
+        id: "TF_16",
+        num: 16,
+        type: "TF",
+        topic: "Flask & ML",
+        question: "A pre-trained model must always be trained again before every prediction.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): النموذج المُدرّب مسبقاً (Pre-trained) يمتلك أوزاناً جاهزة، ويُستخدم مباشرة للتنبؤ (Inference) دون الحاجة لإعادة تدريبه."
+      },
+      {
+        id: "TF_17",
+        num: 17,
+        type: "TF",
+        topic: "Flask & ML",
+        question: "A tokenizer changes words into numbers that a language model can process.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): الـ Tokenizer يحول الكلمات والنصوص إلى أرقام (Tokens) يفهمها نموذج اللغة."
+      },
+      {
+        id: "TF_18",
+        num: 18,
+        type: "TF",
+        topic: "Maps & TFLite",
+        question: "TFLite can run small ML models on the mobile device without a server.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): TensorFlow Lite مصمم لتشغيل النماذج الصغيرة مباشرة على الهاتف (Offline) دون الحاجة لسيرفر."
+      },
+      {
+        id: "TF_19",
+        num: 19,
+        type: "TF",
+        topic: "Maps & TFLite",
+        question: "AI route prediction may consider weather and time of day.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): التنبؤ بالمرور ووقت الوصول يعتمد على بيانات المرور السابقة والطقس ووقت اليوم والعطلات."
+      },
+      {
+        id: "TF_20",
+        num: 20,
+        type: "TF",
+        topic: "Firebase & AI",
+        question: "Authorization checks who the user is, while authentication decides permissions.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): العكس هو الصحيح! Authentication تتحقق من هوية المستخدم (من هو؟)، بينما Authorization تحدد صلاحياته (ماذا يُسمح له أن يفعل؟)."
+      },
+      {
+        id: "TF_21",
+        num: 21,
+        type: "TF",
+        topic: "Firebase & AI",
+        question: "Firebase Cloud Messaging is used for push notifications.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): خدمة FCM هي المسؤولة عن إرسال الإشعارات الفورية."
+      },
+      {
+        id: "TF_22",
+        num: 22,
+        type: "TF",
+        topic: "Firebase & AI",
+        question: "Secret API keys should be written directly inside Flutter source code.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): يُمنع تماماً وضع مفاتيح الـ API السرية داخل كود Flutter المصدري لأنه يمكن استخراجها من التطبيق المنشور."
+      },
+      {
+        id: "TF_23",
+        num: 23,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "A value used by only one widget is usually a good candidate for local state.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): القيمة التي تخص Widget واحدة فقط تُعتبر حالة محلية (Local/Ephemeral state) وتُدار بـ setState."
+      },
+      {
+        id: "TF_24",
+        num: 24,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "Shared state is useful when several screens need the same changing data.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): الحالة المشتركة (Shared state) ضرورية عندما تحتاج عدة شاشات للوصول إلى نفس البيانات المتغيرة وتحديثها."
+      },
+      {
+        id: "TF_25",
+        num: 25,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "A Cubit should directly build widgets and control screen layout.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): الـ Cubit يحتوي على المنطق (Logic) فقط ولا يبني أي Widgets ولا يتحكم في تصميم الشاشة."
+      },
+      {
+        id: "TF_26",
+        num: 26,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "Calling emit() sends a new state to the widgets listening to the Cubit.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): استدعاء emit() يرسل الحالة الجديدة لجميع المستمعين (مثل BlocBuilder و BlocListener)."
+      },
+      {
+        id: "TF_27",
+        num: 27,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "Changing a final field of an existing state object is the normal way to update Cubit state.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): الحقول المعرّفة بـ final لا يمكن تعديلها أصلاً! الطريقة الصحيحة هي إنشاء كائن حالة جديد (مثلاً عبر copyWith) وإرساله بـ emit()."
+      },
+      {
+        id: "TF_28",
+        num: 28,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "In BLoC, an event is processed to produce a state.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): دورة العمل في BLoC هي استقبال Event ومعالجته لإصدار State جديد."
+      },
+      {
+        id: "TF_29",
+        num: 29,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "BlocProvider is mainly responsible for rebuilding widgets after every state change.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): BlocProvider مسؤول عن إنشاء وتوفير الـ Cubit/BLoC لشجرة الـ Widgets، بينما BlocBuilder هو المسؤول عن إعادة بناء الواجهة."
+      },
+      {
+        id: "TF_30",
+        num: 30,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "BlocListener is suitable for navigation and showing SnackBars after a state change.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): BlocListener مخصص للإجراءات التي تُنفذ مرة واحدة عند تغير الحالة كالتنقل وإظهار التنبيهات."
+      },
+      {
+        id: "TF_31",
+        num: 31,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "BlocConsumer can be used when both UI rebuilding and one-time reactions are required.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): BlocConsumer يدمج بين BlocBuilder و BlocListener في أداة واحدة."
+      },
+      {
+        id: "TF_32",
+        num: 32,
+        type: "TF",
+        topic: "State & Cubit",
+        question: "A Repository helps keep API and database operations out of the UI widgets.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): طبقة Repository تعزل عمليات جلب البيانات عن كود الواجهة وعن الـ Cubit."
+      },
+      {
+        id: "TF_33",
+        num: 33,
+        type: "TF",
+        topic: "APIs & HTTP",
+        question: "POST is normally used to retrieve an existing record without creating or sending data.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): POST تُستخدم لإنشاء أو إرسال بيانات جديدة للسيرفر، بينما GET هي التي تُستخدم لاسترجاع البيانات."
+      },
+      {
+        id: "TF_34",
+        num: 34,
+        type: "TF",
+        topic: "APIs & HTTP",
+        question: "PUT generally replaces a complete record, while PATCH changes selected fields.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): PUT للاستبدال الكامل للسجل، و PATCH للتعديل الجزئي لحقول مختارة."
+      },
+      {
+        id: "TF_35",
+        num: 35,
+        type: "TF",
+        topic: "APIs & HTTP",
+        question: "A 500 status code usually indicates a problem on the server side.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): الأكواد من فئة 500 (مثل 500 Internal Server Error) تشير إلى وجود خطأ في السيرفر."
+      },
+      {
+        id: "TF_36",
+        num: 36,
+        type: "TF",
+        topic: "Async & Dio",
+        question: "A Future is designed to deliver a continuous sequence of values over time.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): هذا وصف الـ Stream، أما الـ Future فيُعيد قيمة واحدة فقط في المستقبل."
+      },
+      {
+        id: "TF_37",
+        num: 37,
+        type: "TF",
+        topic: "Async & Dio",
+        question: "A Stream can deliver multiple asynchronous events.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): الـ Stream يرسل سلسلة متعددة من الأحداث والبيانات غير المتزامنة بمرور الوقت."
+      },
+      {
+        id: "TF_38",
+        num: 38,
+        type: "TF",
+        topic: "Async & Dio",
+        question: "Dio interceptors can be used to inspect or modify requests and responses.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): الـ Interceptors في Dio تسمح باعتراض الطلبات والردود لفحصها أو تعديلها (مثل إضافة Auth Token أو تسجيل الأخطاء)."
+      },
+      {
+        id: "TF_39",
+        num: 39,
+        type: "TF",
+        topic: "Async & Dio",
+        question: "A loading indicator can help users understand that a network request is still running.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): عرض مؤشر التحميل (Loading indicator) وتعطيل زر الإرسال أثناء الطلب يمنع التكرار ويوضح للمستخدم أن التطبيق يعمل."
+      },
+      {
+        id: "TF_40",
+        num: 40,
+        type: "TF",
+        topic: "Flask & ML",
+        question: "Loading a large AI model inside every Flask request is an efficient approach.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): هذا أسلوب سيء وبطيء جداً؛ الصحيح هو تحميل النموذج مرة واحدة عند بدء تشغيل السيرفر (Load once at server startup)."
+      },
+      {
+        id: "TF_41",
+        num: 41,
+        type: "TF",
+        topic: "Flask & ML",
+        question: "A pre-trained model can make predictions without being trained again for every input.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): النموذج المُدرّب مسبقاً يُستخدم مباشرة في مرحلة الاستدلال (Inference) للتنبؤ بالمدخلات الجديدة."
+      },
+      {
+        id: "TF_42",
+        num: 42,
+        type: "TF",
+        topic: "Maps & TFLite",
+        question: "TFLite is intended for running suitable lightweight models on mobile devices.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): TFLite مخصص لتشغيل النماذج الخفيفة والسريعة على الهواتف الذكية."
+      },
+      {
+        id: "TF_43",
+        num: 43,
+        type: "TF",
+        topic: "Maps & TFLite",
+        question: "The shortest route by distance is always the route with the shortest travel time.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): الطريق الأقصر مسافة قد يكون مزدحماً جداً أو به حوادث/طقس سيء، لذا يعتمد الذكاء الاصطناعي على التنبؤ بالوقت (ETA) وليس المسافة فقط."
+      },
+      {
+        id: "TF_44",
+        num: 44,
+        type: "TF",
+        topic: "Firebase & AI",
+        question: "Authentication and authorization have the same meaning.",
+        options: ["True", "False"],
+        correctIndex: 1,
+        explanation: "العبارة خاطئة (False): Authentication تعني التحقق من هوية المستخدم، بينما Authorization تعني تحديد الصلاحيات المسموحة له."
+      },
+      {
+        id: "TF_45",
+        num: 45,
+        type: "TF",
+        topic: "Firebase & AI",
+        question: "Firebase Cloud Messaging can be used to deliver push notifications.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): FCM هي خدمة Firebase لإرسال الإشعارات الفورية."
+      },
+      {
+        id: "TF_46",
+        num: 46,
+        type: "TF",
+        topic: "Firebase & AI",
+        question: "HTTPS protects data while it travels between the app and the server, but it does not guarantee that the server has no software bugs.",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "العبارة صحيحة (True): بروتوكول HTTPS/TLS يشفر البيانات أثناء انتقالها عبر الشبكة فقط، لكنه لا يضمن خلو كود السيرفر نفسه من الثغرات أو الأخطاء البرمجية."
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUICK REVISION SUMMARY DATA (FROM PDF LECTURES)
+    // =========================================================================
+    const SUMMARY_UNITS = [
+      {
+        title: "1. Flutter App State & State Management",
+        color: "blue",
+        points: [
+          "<b>State:</b> أي بيانات تتغير أثناء تشغيل التطبيق (عداد، نص، حالة تسجيل دخول، عربة تسوق).",
+          "<b>Local (Ephemeral) State:</b> بيانات تخص Widget واحدة فقط (مثل Checkbox أو إظهار كلمة المرور) وتُدار بـ <code>setState</code>.",
+          "<b>Shared (App) State:</b> بيانات مشتركة بين عدة شاشات (مثل Shopping Cart) وتُدار عبر <code>Provider</code> أو <code>Riverpod</code> أو <code>Cubit</code>.",
+          "<b>لماذا لا يصلح setState للتطبيقات الكبيرة؟</b> يسبب Prop drilling، ويخلط منطق العمل بالواجهة، ويصعّب الاختبار."
+        ]
+      },
+      {
+        title: "2. Cubit, BLoC & Clean Architecture",
+        color: "indigo",
+        points: [
+          "<b>Cubit:</b> كلاس يخزن الحالة ويوفر دوال (Methods) لتغييرها عبر <code>emit(newState)</code>، ولا يحتوي على كود UI.",
+          "<b>Immutable State:</b> كائن الحالة غير قابل للتعديل (حقول <code>final</code>)، ونستخدم <code>copyWith()</code> لإنشاء حالة جديدة مع الاحتفاظ بالقيم القديمة.",
+          "<b>Cubit vs BLoC:</b> في Cubit تستدعي الواجهة الدالة مباشرة، أما في BLoC فترسل الواجهة <code>Event</code>.",
+          "<b>Repository Layer:</b> طبقة تفصل التعامل مع الـ API وقواعد البيانات عن الـ Cubit والواجهة."
+        ]
+      },
+      {
+        title: "3. Connecting Cubit to Flutter UI",
+        color: "emerald",
+        points: [
+          "<b>BlocProvider:</b> ينشئ الـ Cubit ويوفره للأبناء في شجرة الـ Widgets ويغلقه عند انتهاء الشاشة.",
+          "<b>BlocBuilder:</b> يعيد بناء الواجهة (Rebuild UI) كلما تغيرت الحالة.",
+          "<b>BlocListener:</b> ينفذ إجراءً لمرة واحدة (SnackBar, Dialog, Navigation) دون إعادة بناء الواجهة.",
+          "<b>BlocConsumer:</b> يدمج بين <code>BlocBuilder</code> و <code>BlocListener</code> معاً."
+        ]
+      },
+      {
+        title: "4. APIs, HTTP Methods & JSON",
+        color: "amber",
+        points: [
+          "<b>HTTP Methods:</b> <code>GET</code> (قراءة)، <code>POST</code> (إضافة جديد)، <code>PUT</code> (استبدال سجل كامل)، <code>PATCH</code> (تعديل حقول محددة)، <code>DELETE</code> (حذف).",
+          "<b>JSON & jsonDecode():</b> صيغة تبادل البيانات (Key-Value)، ونستخدم <code>jsonDecode()</code> لتحويل نص JSON إلى بيانات Dart.",
+          "<b>Status Codes:</b> <code>200</code> نجاح، <code>400</code> خطأ في بيانات الطلب من العميل، <code>500</code> خطأ في السيرفر."
+        ]
+      },
+      {
+        title: "5. Asynchronous Dart & Dio Networking",
+        color: "cyan",
+        points: [
+          "<b>Future:</b> نتيجة واحدة ستصل مستقبلاً، وتُدار باستخدام <code>async</code> و <code>await</code> دون تجميد الشاشة.",
+          "<b>Stream:</b> سلسلة من الأحداث والبيانات المتتابعة بمرور الزمن (مثل تحديثات الموقع الحية).",
+          "<b>Dio Package:</b> تتفوق على <code>http</code> بوجود <code>BaseOptions</code>، و <code>Interceptors</code>، و <code>FormData</code> لرفع الملفات، و <code>CancelToken</code>."
+        ]
+      },
+      {
+        title: "6. Flask Backend & Machine Learning",
+        color: "purple",
+        points: [
+          "<b>Flask:</b> إطار عمل Python خفيف لبناء REST API يربط تطبيق Flutter بنماذج الذكاء الاصطناعي.",
+          "<b>Inference & Pre-trained Model:</b> استخدام نموذج مُدرّب مسبقاً للتنبؤ دون إعادة تدريبه، ويجب تحميله <b>مرة واحدة</b> عند تشغيل السيرفر.",
+          "<b>Tokenizer:</b> يحول الكلمات إلى أرقام (Tokens) يفهمها نموذج اللغة مثل <code>DistilBERT</code>."
+        ]
+      },
+      {
+        title: "7. Google Maps, GPS & TensorFlow Lite",
+        color: "teal",
+        points: [
+          "<b>Geolocator:</b> حزمة Flutter للحصول على إحداثيات الموقع الجغرافي (GPS).",
+          "<b>TensorFlow Lite (TFLite):</b> يشغل نماذج التعلم الآلي الصغيرة مباشرة على الهاتف (Offline) دون سيرفر.",
+          "<b>ETA:</b> اختصار <i>Estimated Time of Arrival</i> (الوقت المتوقع للوصول) ويعتمد على المرور والطقس ووقت اليوم."
+        ]
+      },
+      {
+        title: "8. Firebase, Authentication & Gemini AI",
+        color: "rose",
+        points: [
+          "<b>Authentication vs Authorization:</b> الأولى تتحقق من هوية المستخدم (من أنت؟)، والثانية تحدد صلاحياته (ماذا يُسمح لك؟).",
+          "<b>FCM:</b> خدمة <i>Firebase Cloud Messaging</i> لإرسال الإشعارات الفورية.",
+          "<b>Gemini Models:</b> <code>Gemini 2.5 Flash</code> للمهام السريعة ومنخفضة التكلفة، و <code>Gemini 2.5 Pro</code> للتحليل المعقد والبرمجة.",
+          "<b>App Security:</b> استخدم HTTPS، ولا تضع مفاتيح الـ API السرية داخل كود تطبيق Flutter أبداً."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "mobapp2_exam_state_v1";
+
+    let appState = {
+      currentPage: "exam", // 'exam' | 'mistakes' | 'summary'
+      // Exam session answers: { [questionId]: selectedOptionIndex }
+      examAnswers: {},
+      // Mistakes bank: { [questionId]: { wrongOptionIndex, wrongCount, reSolveSelectedIndex, mastered } }
+      mistakesBank: {},
+      // Exam filters & view
+      filterType: "ALL",
+      filterTopic: "ALL",
+      filterMode: "ORDERED",
+      displayStyle: "SINGLE", // 'SINGLE' | 'ALL'
+      currentSingleIndex: 0,
+      filteredQuestionIds: [],
+      // Mistakes page settings
+      hideMistakeAnswers: false, // When true, hides old answer so user can re-solve cleanly
+      mistakeFilter: "ALL" // 'ALL' | 'NEEDS_PRACTICE' | 'MASTERED'
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error("Failed to load state:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error("Failed to save state:", e);
+      }
+    }
+
+    // =========================================================================
+    // 4. INITIALIZATION & NAVIGATION
+    // =========================================================================
+    window.onload = function () {
+      loadState();
+      // Sync select inputs with saved state
+      document.getElementById("filter-type").value = appState.filterType || "ALL";
+      document.getElementById("filter-topic").value = appState.filterTopic || "ALL";
+      document.getElementById("filter-mode").value = appState.filterMode || "ORDERED";
+      updateViewStyleButton();
+
+      if (!appState.filteredQuestionIds || appState.filteredQuestionIds.length === 0) {
+        applyExamFilters(false);
+      } else {
+        renderExamPage();
+      }
+
+      renderSummaryPage();
+      updateBadgesAndStats();
+      switchPage(appState.currentPage || "exam");
+    };
+
+    function switchPage(pageName) {
+      appState.currentPage = pageName;
+      saveState();
+
+      const pages = ["exam", "mistakes", "summary"];
+      pages.forEach(p => {
+        const sec = document.getElementById(`page-${p}`);
+        const btn = document.getElementById(`nav-${p}`);
+        if (p === pageName) {
+          sec.classList.remove("hidden");
+          btn.classList.remove("text-slate-300", "hover:text-white", "hover:bg-slate-800");
+          btn.classList.add("bg-blue-600", "text-white", "shadow");
+        } else {
+          sec.classList.add("hidden");
+          btn.classList.add("text-slate-300", "hover:text-white", "hover:bg-slate-800");
+          btn.classList.remove("bg-blue-600", "text-white", "shadow");
+        }
+      });
+
+      if (pageName === "exam") renderExamPage();
+      if (pageName === "mistakes") renderMistakesPage();
+    }
+
+    // =========================================================================
+    // 5. EXAM FILTERING & RENDERING LOGIC
+    // =========================================================================
+    function applyExamFilters(resetIndex = true) {
+      const type = document.getElementById("filter-type").value;
+      const topic = document.getElementById("filter-topic").value;
+      const mode = document.getElementById("filter-mode").value;
+
+      appState.filterType = type;
+      appState.filterTopic = topic;
+      appState.filterMode = mode;
+
+      let list = QUESTIONS_DB.filter(q => {
+        const typeMatch = (type === "ALL") || (q.type === type);
+        const topicMatch = (topic === "ALL") || (q.topic === topic);
+        const unansweredMatch = (mode !== "UNANSWERED") || (appState.examAnswers[q.id] === undefined);
+        return typeMatch && topicMatch && unansweredMatch;
+      });
+
+      if (mode === "SHUFFLE_ALL" || mode === "MOCK_20" || mode === "MOCK_40") {
+        list = [...list].sort(() => Math.random() - 0.5);
+        if (mode === "MOCK_20") list = list.slice(0, 20);
+        if (mode === "MOCK_40") list = list.slice(0, 40);
+      }
+
+      appState.filteredQuestionIds = list.map(q => q.id);
+      if (resetIndex) appState.currentSingleIndex = 0;
+      if (appState.currentSingleIndex >= appState.filteredQuestionIds.length) {
+        appState.currentSingleIndex = 0;
+      }
+
+      saveState();
+      renderExamPage();
+    }
+
+    function toggleDisplayStyle() {
+      appState.displayStyle = appState.displayStyle === "SINGLE" ? "ALL" : "SINGLE";
+      updateViewStyleButton();
+      saveState();
+      renderExamPage();
+    }
+
+    function updateViewStyleButton() {
+      const btn = document.getElementById("btn-view-style");
+      btn.textContent = appState.displayStyle === "SINGLE" ? "وضع: سؤال بسؤال" : "وضع: عرض القائمة كاملة";
+    }
+
+    function prevQuestion() {
+      if (appState.currentSingleIndex > 0) {
+        appState.currentSingleIndex--;
+        saveState();
+        renderExamPage();
+      }
+    }
+
+    function nextQuestion() {
+      if (appState.currentSingleIndex < appState.filteredQuestionIds.length - 1) {
+        appState.currentSingleIndex++;
+        saveState();
+        renderExamPage();
+      }
+    }
+
+    function renderExamPage() {
+      const container = document.getElementById("exam-questions-container");
+      const paginationControls = document.getElementById("single-question-controls");
+
+      const activeQuestions = appState.filteredQuestionIds
+        .map(id => QUESTIONS_DB.find(q => q.id === id))
+        .filter(Boolean);
+
+      // Update progress bar for current filtered set
+      const answeredInSet = activeQuestions.filter(q => appState.examAnswers[q.id] !== undefined).length;
+      const totalInSet = activeQuestions.length;
+      const pct = totalInSet > 0 ? Math.round((answeredInSet / totalInSet) * 100) : 0;
+
+      document.getElementById("exam-progress-count").textContent = `${answeredInSet} / ${totalInSet} (${pct}%)`;
+      document.getElementById("exam-progress-bar").style.width = `${pct}%`;
+
+      if (activeQuestions.length === 0) {
+        paginationControls.classList.add("hidden");
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+            <div class="text-4xl">🎉</div>
+            <h3 class="text-lg font-bold text-white">لا توجد أسئلة مطابقة للتصفية الحالية!</h3>
+            <p class="text-sm text-slate-400">ربما قمت بحل جميع الأسئلة في هذا القسم. يمكنك تغيير الفلتر أو تصفير الجلسة.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (appState.displayStyle === "SINGLE") {
+        paginationControls.classList.remove("hidden");
+        const q = activeQuestions[appState.currentSingleIndex] || activeQuestions[0];
+        document.getElementById("single-q-indicator").textContent = `سؤال ${appState.currentSingleIndex + 1} من ${activeQuestions.length}`;
+        document.getElementById("btn-prev-q").disabled = appState.currentSingleIndex === 0;
+        document.getElementById("btn-next-q").disabled = appState.currentSingleIndex >= activeQuestions.length - 1;
+
+        container.innerHTML = createQuestionCardHTML(q, appState.currentSingleIndex + 1, activeQuestions.length);
+      } else {
+        paginationControls.classList.add("hidden");
+        container.innerHTML = activeQuestions
+          .map((q, idx) => createQuestionCardHTML(q, idx + 1, activeQuestions.length))
+          .join("");
+      }
+
+      updateBadgesAndStats();
+    }
+
+    function createQuestionCardHTML(q, displayNum, totalCount) {
+      const userChoice = appState.examAnswers[q.id];
+      const isAnswered = userChoice !== undefined;
+      const isCorrect = isAnswered && userChoice === q.correctIndex;
+
+      let borderClass = "border-slate-800";
+      if (isAnswered) {
+        borderClass = isCorrect ? "border-emerald-600/70 shadow-emerald-950/30" : "border-rose-600/70 shadow-rose-950/30";
+      }
+
+      const typeBadge = q.type === "MCQ"
+        ? `<span class="bg-blue-500/15 text-blue-400 border border-blue-500/30 text-xs font-bold px-2.5 py-0.5 rounded-lg font-en">MCQ #${q.num}</span>`
+        : `<span class="bg-purple-500/15 text-purple-400 border border-purple-500/30 text-xs font-bold px-2.5 py-0.5 rounded-lg font-en">True / False #${q.num}</span>`;
+
+      const optionsHTML = q.options.map((opt, idx) => {
+        let btnStyle = "bg-slate-950 hover:bg-slate-800/90 border-slate-800 text-slate-200";
+        let icon = `<span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs text-slate-400 shrink-0">${idx + 1}</span>`;
+
+        if (isAnswered) {
+          if (idx === q.correctIndex) {
+            btnStyle = "bg-emerald-950/70 border-emerald-500 text-emerald-200 font-semibold";
+            icon = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>`;
+          } else if (idx === userChoice && userChoice !== q.correctIndex) {
+            btnStyle = "bg-rose-950/70 border-rose-500 text-rose-200 font-semibold";
+            icon = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0">✕</span>`;
+          } else {
+            btnStyle = "bg-slate-950/50 border-slate-800/60 text-slate-500 opacity-70";
+          }
+        }
+
+        return `
+          <button onclick="handleExamAnswer('${q.id}', ${idx})"
+            class="w-full p-3.5 rounded-xl border ${btnStyle} transition-all flex items-center justify-between gap-3 text-left group">
+            <span class="font-en text-sm sm:text-base leading-snug">${opt}</span>
+            ${icon}
+          </button>
+        `;
+      }).join("");
+
+      const feedbackHTML = isAnswered ? `
+        <div class="mt-4 p-4 rounded-xl border ${isCorrect ? 'bg-emerald-950/30 border-emerald-700/50' : 'bg-rose-950/30 border-rose-700/50'} space-y-2 fade-in">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+              ${isCorrect ? '✅ إجابة صحيحة! أحسنت' : '❌ إجابة خاطئة! تم حفظ السؤال في بنك الأخطاء'}
+            </span>
+            ${!isCorrect ? `<button onclick="switchPage('mistakes')" class="text-xs bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 px-2.5 py-1 rounded-lg border border-rose-500/40 transition">عرض في صفحة الأخطاء ←</button>` : ''}
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <strong class="text-amber-300">💡 التفسير وسبب الإجابة:</strong> ${q.explanation}
+          </p>
+        </div>
+      ` : "";
+
+      return `
+        <article class="bg-slate-900 border ${borderClass} rounded-2xl p-5 sm:p-6 shadow-xl transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              ${typeBadge}
+              <span class="text-xs text-slate-400 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-slate-800 font-en">${q.topic}</span>
+            </div>
+            <span class="text-xs text-slate-500 font-bold">سؤال ${displayNum} / ${totalCount}</span>
+          </div>
+
+          <h3 class="font-en text-base sm:text-lg font-bold text-white mb-4 leading-relaxed">
+            ${q.question}
+          </h3>
+
+          <div class="space-y-2.5">
+            ${optionsHTML}
+          </div>
+
+          ${feedbackHTML}
+        </article>
+      `;
+    }
+
+    function handleExamAnswer(questionId, selectedIndex) {
+      const q = QUESTIONS_DB.find(item => item.id === questionId);
+      if (!q) return;
+
+      appState.examAnswers[questionId] = selectedIndex;
+
+      if (selectedIndex !== q.correctIndex) {
+        // Record in Mistakes Bank
+        const existing = appState.mistakesBank[questionId];
+        appState.mistakesBank[questionId] = {
+          wrongOptionIndex: selectedIndex,
+          wrongCount: existing ? existing.wrongCount + 1 : 1,
+          reSolveSelectedIndex: null,
+          mastered: false,
+          lastUpdated: Date.now()
+        };
+        showToast("❌ إجابة خاطئة! تم إضافتها لبنك الأخطاء لمراجعتها", "⚠️");
+      } else {
+        showToast("✅ إجابة صحيحة!", "🎉");
+      }
+
+      saveState();
+      renderExamPage();
+    }
+
+    // =========================================================================
+    // 6. PAGE 2: MISTAKES BANK & RE-SOLVE LOOP
+    // =========================================================================
+    function toggleMistakeSolveMode() {
+      appState.hideMistakeAnswers = !appState.hideMistakeAnswers;
+      if (appState.hideMistakeAnswers) {
+        // Clear temporary re-solve selections so user can test themselves fresh
+        Object.keys(appState.mistakesBank).forEach(id => {
+          appState.mistakesBank[id].reSolveSelectedIndex = null;
+        });
+      }
+      saveState();
+      renderMistakesPage();
+    }
+
+    function setMistakeFilter(filterVal) {
+      appState.mistakeFilter = filterVal;
+      saveState();
+      renderMistakesPage();
+    }
+
+    function resetAllMistakeAttempts() {
+      Object.keys(appState.mistakesBank).forEach(id => {
+        appState.mistakesBank[id].reSolveSelectedIndex = null;
+        appState.mistakesBank[id].mastered = false;
+      });
+      appState.hideMistakeAnswers = true;
+      saveState();
+      renderMistakesPage();
+      showToast("تم تصفير محاولات الإعادة وإخفاء الإجابات لتختبر نفسك من جديد!", "🔄");
+    }
+
+    function renderMistakesPage() {
+      const container = document.getElementById("mistakes-container");
+      const modeBtn = document.getElementById("btn-mistake-mode");
+
+      // Update mode button appearance
+      if (appState.hideMistakeAnswers) {
+        modeBtn.innerHTML = `<span>👁️ إظهار الإجابات والشرح فوراً</span>`;
+        modeBtn.className = "px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold shadow-lg transition flex items-center gap-2";
+      } else {
+        modeBtn.innerHTML = `<span>🙈 وضع إعادة الحل (إخفاء الإجابات)</span>`;
+        modeBtn.className = "px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg transition flex items-center gap-2";
+      }
+
+      // Update filter buttons
+      ["ALL", "NEEDS_PRACTICE", "MASTERED"].forEach(f => {
+        const b = document.getElementById(`mfilter-${f}`);
+        if (appState.mistakeFilter === f) {
+          b.className = "px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold";
+        } else {
+          b.className = "px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold";
+        }
+      });
+
+      const mistakeEntries = Object.entries(appState.mistakesBank);
+      document.getElementById("mistakes-header-count").textContent = `${mistakeEntries.length} أسئلة`;
+
+      const filteredEntries = mistakeEntries.filter(([id, data]) => {
+        if (appState.mistakeFilter === "NEEDS_PRACTICE") return !data.mastered;
+        if (appState.mistakeFilter === "MASTERED") return data.mastered;
+        return true;
+      });
+
+      if (mistakeEntries.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center space-y-3">
+            <div class="text-5xl">🏆</div>
+            <h3 class="text-xl font-extrabold text-white">سجل أخطائك نظيف تماماً!</h3>
+            <p class="text-sm text-slate-400 max-w-md mx-auto">
+              لم تخطئ في أي سؤال حتى الآن. اذهب إلى صفحة الامتحان وابدأ الحل، وأي سؤال تخطئ فيه سيظهر هنا تلقائياً لتتدرب عليه.
+            </p>
+            <button onclick="switchPage('exam')" class="mt-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold">
+              الذهاب لصفحة الامتحان ←
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (filteredEntries.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400">
+            لا توجد أسئلة في هذا التصنيف حالياً.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredEntries.map(([id, mData], idx) => {
+        const q = QUESTIONS_DB.find(item => item.id === id);
+        if (!q) return "";
+
+        // Determine if answers are currently revealed for this card
+        const hasReSolved = mData.reSolveSelectedIndex !== null && mData.reSolveSelectedIndex !== undefined;
+        const showSolution = !appState.hideMistakeAnswers || hasReSolved;
+        const reSolveCorrect = hasReSolved && mData.reSolveSelectedIndex === q.correctIndex;
+
+        const optionsHTML = q.options.map((opt, optIdx) => {
+          let style = "bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200";
+          let badge = `<span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs text-slate-400 shrink-0">${optIdx + 1}</span>`;
+
+          if (showSolution) {
+            if (optIdx === q.correctIndex) {
+              style = "bg-emerald-950/70 border-emerald-500 text-emerald-200 font-bold";
+              badge = `<span class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[11px] font-extrabold shrink-0">✓ الإجابة الصحيحة</span>`;
+            } else if (hasReSolved && optIdx === mData.reSolveSelectedIndex && optIdx !== q.correctIndex) {
+              style = "bg-rose-950/80 border-rose-500 text-rose-200 font-bold";
+              badge = `<span class="px-2 py-0.5 rounded bg-rose-500 text-white text-[11px] font-extrabold shrink-0">✕ اختيارك الحالي (خطأ)</span>`;
+            } else if (!appState.hideMistakeAnswers && optIdx === mData.wrongOptionIndex) {
+              style = "bg-rose-950/60 border-rose-500/80 text-rose-300";
+              badge = `<span class="px-2 py-0.5 rounded bg-rose-600/40 border border-rose-500 text-rose-200 text-[11px] font-bold shrink-0">✕ إجابتك الخاطئة السابقة</span>`;
+            } else {
+              style = "bg-slate-950/40 border-slate-800/50 text-slate-500 opacity-65";
+            }
+          }
+
+          return `
+            <button onclick="handleMistakeReSolve('${q.id}', ${optIdx})"
+              class="w-full p-3.5 rounded-xl border ${style} transition-all flex items-center justify-between gap-3 text-left">
+              <span class="font-en text-sm sm:text-base">${opt}</span>
+              ${badge}
+            </button>
+          `;
+        }).join("");
+
+        const explanationBlock = showSolution ? `
+          <div class="mt-4 p-4 rounded-xl border ${reSolveCorrect ? 'bg-emerald-950/30 border-emerald-700/50' : 'bg-slate-950 border-amber-500/30'} space-y-2 fade-in">
+            ${hasReSolved ? `
+              <div class="text-sm font-extrabold ${reSolveCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+                ${reSolveCorrect ? '🎉 ممتاز! جاوبتها صح المرة دي وتم تعليمها كـ (تم الإتقان)' : '❌ للأسف غلطت فيها تاني! راجع الشرح بالأسفل وحاول مرة أخرى'}
+              </div>
+            ` : ''}
+            <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <strong class="text-amber-400">💡 ليه الإجابة دي صح وإيه سبب الخطأ؟</strong><br/>
+              ${q.explanation}
+            </div>
+            ${hasReSolved ? `
+              <div class="pt-1">
+                <button onclick="retrySingleMistake('${q.id}')" class="text-xs bg-slate-800 hover:bg-slate-700 text-blue-300 font-bold px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                  🔄 إخفاء الإجابة وإعادة محاولة هذا السؤال
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        ` : `
+          <div class="mt-3 text-xs text-blue-300 bg-blue-950/30 border border-blue-800/40 px-3 py-2 rounded-lg">
+            🙈 الإجابات مخفية الآن — اختر الإجابة الصحيحة لاختبار نفسك!
+          </div>
+        `;
+
+        return `
+          <article class="bg-slate-900 border ${mData.mastered ? 'border-emerald-700/60' : 'border-rose-800/60'} rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-bold px-2.5 py-0.5 rounded-lg">
+                  عدد مرات الخطأ: ${mData.wrongCount}
+                </span>
+                <span class="font-en text-xs bg-slate-950 text-slate-300 px-2.5 py-0.5 rounded-lg border border-slate-800">
+                  ${q.type} #${q.num} • ${q.topic}
+                </span>
+                ${mData.mastered
+                  ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-2.5 py-0.5 rounded-lg">✅ تم الإتقان</span>`
+                  : `<span class="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold px-2.5 py-0.5 rounded-lg">⏳ يحتاج تدريب</span>`
+                }
+              </div>
+
+              <button onclick="removeMistake('${q.id}')" class="text-xs text-slate-400 hover:text-rose-400 px-2.5 py-1 rounded-lg hover:bg-slate-800 transition" title="حذف السؤال من قائمة الأخطاء">
+                🗑️ حذف من القائمة
+              </button>
+            </div>
+
+            <h3 class="font-en text-base sm:text-lg font-bold text-white mb-4 leading-relaxed">
+              ${q.question}
+            </h3>
+
+            <div class="space-y-2.5">
+              ${optionsHTML}
+            </div>
+
+            ${explanationBlock}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function handleMistakeReSolve(questionId, selectedIndex) {
+      const q = QUESTIONS_DB.find(item => item.id === questionId);
+      const mData = appState.mistakesBank[questionId];
+      if (!q || !mData) return;
+
+      mData.reSolveSelectedIndex = selectedIndex;
+
+      if (selectedIndex === q.correctIndex) {
+        mData.mastered = true;
+        showToast("✅ أحسنت! أتقنت هذا السؤال بنجاح", "🎉");
+      } else {
+        mData.mastered = false;
+        mData.wrongOptionIndex = selectedIndex;
+        mData.wrongCount += 1;
+        showToast("❌ أخطأت فيه مجدداً! راجع الشرح وحاول مرة أخرى", "⚠️");
+      }
+
+      saveState();
+      renderMistakesPage();
+    }
+
+    function retrySingleMistake(questionId) {
+      if (appState.mistakesBank[questionId]) {
+        appState.mistakesBank[questionId].reSolveSelectedIndex = null;
+        appState.hideMistakeAnswers = true;
+        saveState();
+        renderMistakesPage();
+      }
+    }
+
+    function removeMistake(questionId) {
+      delete appState.mistakesBank[questionId];
+      saveState();
+      updateBadgesAndStats();
+      renderMistakesPage();
+      showToast("تم حذف السؤال من بنك الأخطاء", "🗑️");
+    }
+
+    // =========================================================================
+    // 7. PAGE 3: QUICK SUMMARY RENDERING
+    // =========================================================================
+    function renderSummaryPage() {
+      const container = document.getElementById("summary-container");
+      container.innerHTML = SUMMARY_UNITS.map(unit => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3 hover:border-slate-700 transition">
+          <h3 class="font-en text-base font-bold text-blue-400 border-b border-slate-800 pb-2">
+            ${unit.title}
+          </h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed list-disc pr-4">
+            ${unit.points.map(pt => `<li>${pt}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 8. STATS, MODALS & UTILITIES
+    // =========================================================================
+    function updateBadgesAndStats() {
+      const totalQ = QUESTIONS_DB.length;
+      const answeredIds = Object.keys(appState.examAnswers);
+      const answeredCount = answeredIds.length;
+      let correctCount = 0;
+
+      answeredIds.forEach(id => {
+        const q = QUESTIONS_DB.find(item => item.id === id);
+        if (q && appState.examAnswers[id] === q.correctIndex) {
+          correctCount++;
+        }
+      });
+
+      const mistakesCount = Object.keys(appState.mistakesBank).length;
+      const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      document.getElementById("stat-answered").textContent = `${answeredCount} / ${totalQ}`;
+      document.getElementById("stat-correct").textContent = correctCount;
+      document.getElementById("stat-wrong").textContent = mistakesCount;
+      document.getElementById("stat-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("mistakes-badge").textContent = mistakesCount;
+    }
+
+    function confirmResetExamSession() {
+      openModal(
+        "تصفير إجابات الامتحان",
+        "هل تريد مسح إجاباتك الحالية في صفحة الامتحان للبدء من جديد؟ (ملاحظة: الأسئلة المحفوظة في بنك الأخطاء ستبقى كما هي لتراجعها).",
+        () => {
+          appState.examAnswers = {};
+          appState.currentSingleIndex = 0;
+          saveState();
+          updateBadgesAndStats();
+          renderExamPage();
+          showToast("تم تصفير جلسة الامتحان بنجاح", "🔄");
+        }
+      );
+    }
+
+    function confirmClearAllMistakes() {
+      openModal(
+        "مسح سجل الأخطاء بالكامل",
+        "هل أنت متأكد من حذف جميع الأسئلة الموجودة في بنك الأخطاء؟ لن تتمكن من استعادتها.",
+        () => {
+          appState.mistakesBank = {};
+          saveState();
+          updateBadgesAndStats();
+          renderMistakesPage();
+          showToast("تم مسح بنك الأخطاء بالكامل", "🗑️");
+        }
+      );
+    }
+
+    let modalCallback = null;
+    function openModal(title, body, onConfirm) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").textContent = body;
+      modalCallback = onConfirm;
+      document.getElementById("custom-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("custom-modal").classList.add("hidden");
+      modalCallback = null;
+    }
+
+    document.getElementById("modal-confirm-btn").addEventListener("click", () => {
+      if (modalCallback) modalCallback();
+      closeModal();
+    });
+
+    let toastTimer = null;
+    function showToast(msg, icon = "ℹ️") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
